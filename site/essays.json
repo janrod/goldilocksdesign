@@ -1,0 +1,47 @@
+[
+  {
+    "id": "who-is-speaking",
+    "published": "2026-10-22",
+    "editions": {
+      "en": {
+        "path": "",
+        "source": "resources/Who Is Speaking.md",
+        "figures": "site/figures.json",
+        "pullquotes": "site/pullquotes.json",
+        "og": "og.png",
+        "ogSource": "site/og.html",
+        "kicker": "Inaugural essay",
+        "description": "Why the persona LLMs adopt changes the epistemic status of what the machine produces, and why designing it away is an epistemic project, not an aesthetic one.",
+        "ogAlt": "{title} — {subtitle}, by Jan Rod and Miha Feus"
+      },
+      "ja": {
+        "path": "ja/",
+        "source": "resources/Who Is Speaking.ja.md",
+        "figures": "site/figures.ja.json",
+        "pullquotes": "site/pullquotes.ja.json",
+        "og": "ja/og.png",
+        "ogSource": "site/og.ja.html",
+        "kicker": "創刊論考",
+        "description": "LLMがまとうペルソナは、機械が生み出すものの認識論的な位置づけを変えてしまう。ペルソナをデザインで取り除くことが、なぜ見た目ではなく認識論の問題なのかを論じる。",
+        "ogAlt": "{title}　{subtitle}（Jan Rod、Miha Feus）"
+      }
+    }
+  },
+  {
+    "id": "the-persona-tax",
+    "published": "2026-11-27",
+    "editions": {
+      "en": {
+        "path": "the-persona-tax/",
+        "source": "resources/The Persona Tax.md",
+        "figures": "site/figures.persona-tax.json",
+        "pullquotes": "site/pullquotes.persona-tax.json",
+        "og": "the-persona-tax/og.png",
+        "ogSource": "site/og.persona-tax.html",
+        "kicker": "Second essay",
+        "description": "Why the persona that made language models popular keeps their use from turning into value, and what it would take to build instruments people can master.",
+        "ogAlt": "{title}, the second of three essays on designing for authorship, by Jan Rod and Miha Feus"
+      }
+    }
+  }
+]

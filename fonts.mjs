@@ -36,11 +36,13 @@ async function main() {
   const font = await readFile(CACHE);
 
   const strings = JSON.parse(await readFile('site/strings.json', 'utf8'));
-  const ja = strings.ja;
+  const essays = JSON.parse(await readFile('site/essays.json', 'utf8'));
+  // Every Japanese edition, and the interface text.
+  const editions = essays.map((e) => e.editions.ja).filter(Boolean);
   const sources = await Promise.all(
-    [ja.source, ja.figures, ja.pullquotes, 'site/og.ja.html'].map((f) => readFile(f, 'utf8'))
+    editions.flatMap((ed) => [ed.source, ed.figures, ed.pullquotes, ed.ogSource]).map((f) => readFile(f, 'utf8'))
   );
-  const chars = japaneseChars([...sources, JSON.stringify(ja)].join(''));
+  const chars = japaneseChars([...sources, JSON.stringify(strings.ja), JSON.stringify(editions)].join(''));
   // The year/month/day in the Japanese date, built in build.mjs.
   for (const c of '年月日') chars.add(c);
   const text = [...chars].sort().join('');

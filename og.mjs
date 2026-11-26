@@ -1,8 +1,8 @@
-// Renders the link preview images with headless Chrome: site/og.html to
-// public/og.png and site/og.ja.html to public/ja/og.png.
+// Renders the link preview images with headless Chrome, for each edition in
+// site/essays.json: its `ogSource` page to public/ plus its `og` path.
 // Set CHROME to the browser binary if it isn't at the default macOS location.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, statSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -10,7 +10,12 @@ const chrome = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/M
 // A throwaway profile, so a Chrome that is already open doesn't interfere.
 const profile = mkdtempSync(join(tmpdir(), 'og-chrome-'));
 
-for (const [source, out] of [['site/og.html', 'public/og.png'], ['site/og.ja.html', 'public/ja/og.png']]) {
+const essays = JSON.parse(readFileSync('site/essays.json', 'utf8'));
+const jobs = essays.flatMap((e) => Object.values(e.editions).map((ed) => [ed.ogSource, `public/${ed.og}`]))
+  // `npm run og -- the-persona-tax` renders just the images whose path contains that.
+  .filter(([, out]) => !process.argv[2] || out.includes(process.argv[2]));
+
+for (const [source, out] of jobs) {
   mkdirSync(resolve(out, '..'), { recursive: true });
   const started = Date.now();
   try {

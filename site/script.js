@@ -157,6 +157,8 @@
 
     const label = timeLeft(f);
     tocTime.textContent = label;
+    // At the references the highlighted line already says the essay is over.
+    tocTime.classList.toggle('is-done', f >= 1);
     pill.textContent = label;
     if (f > 0 && f < 1) {
       pill.classList.add('is-visible');
@@ -197,6 +199,25 @@
   onScroll();
   pill.classList.remove('is-visible');
 
+
+  // ---- Charts ----
+  // The bars grow in the first time a chart comes into view.
+
+  const charts = [...article.querySelectorAll('.chart')];
+  if (charts.length && 'IntersectionObserver' in window && !reduceMotion.matches) {
+    const seen = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.remove('is-waiting');
+        seen.unobserve(e.target);
+      }
+    }, { threshold: 0.4 });
+    for (const c of charts) {
+      if (c.getBoundingClientRect().top < innerHeight) continue; // already on screen
+      c.classList.add('is-waiting');
+      seen.observe(c);
+    }
+  }
 
   // ---- Citation previews ----
   // Narrow screens: hover (or tap) a citation to see the reference in a card.
@@ -445,36 +466,79 @@
   // browser's language; see the template), and the other edition opens at
   // the section being read, since all editions share section ids.
 
-  const langMenu = document.querySelector('.lang-menu');
-  const langToggle = langMenu.querySelector('.lang-toggle');
-  const langLinks = [...langMenu.querySelectorAll('a')];
-  const setLangMenu = (open, focus) => {
-    langMenu.classList.toggle('is-open', open);
-    langToggle.setAttribute('aria-expanded', open);
-    if (focus) (open ? langLinks.find((a) => a.hasAttribute('aria-current')) || langLinks[0] : langToggle).focus();
-  };
-  langToggle.addEventListener('click', (e) => setLangMenu(!langMenu.classList.contains('is-open'), e.detail === 0));
-  langToggle.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); setLangMenu(true, true); }
-  });
-  langMenu.addEventListener('keydown', (e) => {
-    const i = langLinks.indexOf(document.activeElement);
-    if (e.key === 'Escape') setLangMenu(false, true);
-    else if (i >= 0 && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-      e.preventDefault();
-      langLinks[(i + (e.key === 'ArrowDown' ? 1 : -1) + langLinks.length) % langLinks.length].focus();
+  const langMenu = document.querySelector('.lang-menu'); // only on essays in more than one language
+  if (langMenu) {
+    const langToggle = langMenu.querySelector('.lang-toggle');
+    const langLinks = [...langMenu.querySelectorAll('a')];
+    const setLangMenu = (open, focus) => {
+      langMenu.classList.toggle('is-open', open);
+      langToggle.setAttribute('aria-expanded', open);
+      if (focus) (open ? langLinks.find((a) => a.hasAttribute('aria-current')) || langLinks[0] : langToggle).focus();
+    };
+    langToggle.addEventListener('click', (e) => setLangMenu(!langMenu.classList.contains('is-open'), e.detail === 0));
+    langToggle.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setLangMenu(true, true); }
+    });
+    langMenu.addEventListener('keydown', (e) => {
+      const i = langLinks.indexOf(document.activeElement);
+      if (e.key === 'Escape') setLangMenu(false, true);
+      else if (i >= 0 && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        e.preventDefault();
+        langLinks[(i + (e.key === 'ArrowDown' ? 1 : -1) + langLinks.length) % langLinks.length].focus();
+      }
+    });
+    document.addEventListener('click', (e) => { if (!langMenu.contains(e.target)) setLangMenu(false); });
+    langMenu.addEventListener('focusout', (e) => { if (!langMenu.contains(e.relatedTarget)) setLangMenu(false); });
+    for (const a of langLinks) {
+      a.addEventListener('click', (e) => {
+        if (a.hreflang === lang) { e.preventDefault(); setLangMenu(false, true); return; }
+        try { localStorage.setItem('lang', a.hreflang); } catch {}
+        a.hash = current >= 0 && header.getBoundingClientRect().bottom < 0 ? headings[current].id : '';
+        track(`language-${a.hreflang}`, `Switched to ${a.hreflang}`);
+      });
     }
-  });
-  document.addEventListener('click', (e) => { if (!langMenu.contains(e.target)) setLangMenu(false); });
-  langMenu.addEventListener('focusout', (e) => { if (!langMenu.contains(e.relatedTarget)) setLangMenu(false); });
-  for (const a of langLinks) {
+  }
+
+  // ---- Essay menu ----
+  // A drawer listing every essay, opened from the round button in the top
+  // left. It is a modal dialog, so focus stays inside it, Escape closes it,
+  // and so does a click outside the panel.
+
+  const drawer = document.getElementById('essays');
+  const menuToggle = document.querySelector('.menu-toggle');
+  let closingTimer;
+  function openDrawer() {
+    clearTimeout(closingTimer);
+    if (!drawer.open) drawer.showModal();
+    // The panel slides in from its closed position on the next frame.
+    requestAnimationFrame(() => requestAnimationFrame(() => drawer.classList.add('is-open')));
+    menuToggle.setAttribute('aria-expanded', 'true');
+    track('menu-opened', 'Opened the essay menu');
+  }
+  function closeDrawer() {
+    drawer.classList.remove('is-open');
+    menuToggle.setAttribute('aria-expanded', 'false');
+    closingTimer = setTimeout(() => drawer.close(), reduceMotion.matches ? 0 : 320);
+  }
+  menuToggle.setAttribute('aria-expanded', 'false');
+  menuToggle.addEventListener('click', openDrawer);
+  drawer.querySelector('.drawer-close').addEventListener('click', closeDrawer);
+  drawer.addEventListener('cancel', (e) => { e.preventDefault(); closeDrawer(); });
+  // The dialog fills the screen; the panel is inside it, so a click on the
+  // dialog itself is a click outside the panel.
+  drawer.addEventListener('click', (e) => { if (e.target === drawer) closeDrawer(); });
+  for (const a of drawer.querySelectorAll('.essay-list a')) {
     a.addEventListener('click', (e) => {
-      if (a.hreflang === lang) { e.preventDefault(); setLangMenu(false, true); return; }
-      try { localStorage.setItem('lang', a.hreflang); } catch {}
-      a.hash = current >= 0 && header.getBoundingClientRect().bottom < 0 ? headings[current].id : '';
-      track(`language-${a.hreflang}`, `Switched to ${a.hreflang}`);
+      if (a.hasAttribute('aria-current')) { e.preventDefault(); closeDrawer(); return; }
+      track(`menu-${new URL(a.href).pathname.replace(/^\/|\/$/g, '') || 'home'}`, 'Opened an essay from the menu');
     });
   }
+
+  // Coming back from an essay opened here (the back button), the page may
+  // be restored as it was left, with the menu open.
+  addEventListener('pageshow', (e) => {
+    if (e.persisted && drawer.open) { drawer.classList.remove('is-open'); drawer.close(); }
+  });
 
   // ---- Print ----
 

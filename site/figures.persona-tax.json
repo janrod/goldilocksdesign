@@ -1,0 +1,105 @@
+{
+  "mckinsey-gap": {
+    "near": "with just 6 percent attributing",
+    "place": "after",
+    "chart": {
+      "type": "bars",
+      "title": "Survey respondents, mid-2026 (n = 1,719)",
+      "max": 100,
+      "ticks": [
+        0,
+        25,
+        50,
+        75,
+        100
+      ],
+      "rows": [
+        {
+          "label": "Say their own productivity improved",
+          "value": 80
+        },
+        {
+          "label": "Attribute any effect on operating profit",
+          "value": 37,
+          "emphasis": true
+        }
+      ]
+    },
+    "caption": "Respondents who say their own productivity improved, against those who attribute any effect on operating profit.",
+    "credit": "Data: McKinsey &amp; Company, mid-2026 survey [20]",
+    "alt": "Horizontal bar chart of survey respondents in mid-2026 (n = 1,719): 80 percent say their own productivity improved; 37 percent attribute any effect on operating profit."
+  },
+  "kodak": {
+    "src": "images/kodak-advertisement.webp",
+    "near": "We propose a mechanism that compounds these causes",
+    "place": "after",
+    "class": "matte",
+    "caption": "Advertisement for the Kodak camera, Eastman Dry Plate and Film Co., c. 1888–89: “The only camera that anybody can use without instructions.” The chat window makes the same promise.",
+    "credit": "Public domain, via Wikimedia Commons",
+    "alt": "Printed advertisement headed “The Kodak Camera”: a hand presses the button on a box camera beside the slogan “You press the button, we do the rest.” Price $25.00, loaded for 100 pictures."
+  },
+  "bastani": {
+    "near": "endoscopists’ detection rate",
+    "place": "after",
+    "chart": {
+      "type": "columns",
+      "title": "Scores compared with classmates who had no tool",
+      "ticks": [
+        0,
+        50,
+        100
+      ],
+      "series": [
+        {
+          "name": "Unrestricted chatbot"
+        },
+        {
+          "name": "Hint-only tutor",
+          "emphasis": true
+        }
+      ],
+      "groups": [
+        {
+          "label": "Practice problems",
+          "sub": "with the tool",
+          "values": [
+            48,
+            127
+          ]
+        },
+        {
+          "label": "Exam",
+          "sub": "tool taken away",
+          "values": [
+            -17,
+            0
+          ],
+          "notes": [
+            null,
+            "no harm"
+          ]
+        }
+      ]
+    },
+    "caption": "Nearly a thousand high-school math students, compared with classmates who had no tool. Those who could get answers from the chatbot did worse once it was taken away; those who got only hints did not.",
+    "credit": "Data: Bastani et al. 2025 [1]",
+    "alt": "Bar chart of scores compared with students who had no tool. Practice problems, with the tool: unrestricted chatbot +48 percent, hint-only tutor +127 percent. Exam, with the tool taken away: unrestricted chatbot −17 percent, hint-only tutor no harm."
+  },
+  "baudelaire": {
+    "src": "images/baudelaire-nadar.webp",
+    "near": "Cheap form has unsettled a craft before",
+    "place": "before",
+    "class": "matte",
+    "caption": "Charles Baudelaire, photographed by Nadar, c. 1855.",
+    "credit": "Public domain, via Wikimedia Commons",
+    "alt": "Black-and-white portrait of Baudelaire, seated in a dark coat with a high collar, one hand tucked into it, looking straight at the camera."
+  },
+  "steichen": {
+    "src": "images/steichen-pond-moonlight.webp",
+    "near": "Through all of it the value of pictures moved",
+    "place": "after",
+    "caption": "Edward Steichen, <i>The Pond—Moonlight</i>, 1904.",
+    "credit": "Public domain, via Wikimedia Commons",
+    "alt": "Soft-focus photograph of a wooded pond at night: moonlight glimpsed between dark tree trunks and mirrored in the still water, in muted blue and brown."
+  }
+}
