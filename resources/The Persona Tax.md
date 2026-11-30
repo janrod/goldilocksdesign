@@ -76,7 +76,7 @@ Since experts come from novices, a plateau among novices shrinks the supply of f
 
 ## **5. The shift – from usage to value**
 
-As designers, we propose three moves for those building the models and three for those putting them to work, two sets that mirror each other by returning someone who stands behind the work. They carry the principles [the first essay](/who-is-speaking/#designing-for-authorship) set out for interfaces from the interface to the tool and the organization.
+As designers, we propose three moves for those building the models and three for those putting them to work, two sets that mirror each other by returning someone who stands behind the work. They take the principles [the first essay](/who-is-speaking/#designing-for-authorship) set out for interfaces beyond the interface, to the tool and the organization.
 
 ### Building the models
 
