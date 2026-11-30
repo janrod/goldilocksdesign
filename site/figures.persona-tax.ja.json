@@ -47,7 +47,7 @@
   },
   "baudelaire": {
     "src": "images/baudelaire-nadar.webp",
-    "near": "安価な形式が技芸を揺るがした",
+    "near": "安価な形式が技能を揺るがした",
     "place": "before",
     "class": "matte",
     "caption": "ナダールが撮影したシャルル・ボードレール（1855年ごろ）。",
@@ -56,7 +56,7 @@
   },
   "steichen": {
     "src": "images/steichen-pond-moonlight.webp",
-    "near": "そのあいだずっと、写真の価値は",
+    "near": "そのあいだずっと、絵や写真の価値は",
     "place": "after",
     "caption": "エドワード・スタイケン《池―月光》（1904年）。",
     "credit": "パブリックドメイン（Wikimedia Commons経由）",
