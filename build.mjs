@@ -100,6 +100,16 @@ function shortRef(body) {
   return `${who} ${year}, ${titleHtml}`;
 }
 
+// How far a page's directory is from the site root, as a relative path.
+const relativeRoot = (dir) => '../'.repeat(dir.split('/').filter(Boolean).length);
+
+// The home page is the newest essay, in the reader's language where there
+// is one.
+const latestPath = (lang) => {
+  const essay = [...essays].reverse().find((x) => x.editions[lang]);
+  return essay ? essay.editions[lang].path : essays.at(-1).editions.en.path;
+};
+
 const dateLabel = (published, lang) => {
   const date = new Date(`${published}T12:00:00Z`);
   return lang === 'ja'
@@ -118,7 +128,7 @@ async function buildEdition(essay, index, lang, shared) {
   const t = strings[lang];
   const ja = lang === 'ja';
   const dir = e.path;
-  const root = '../'.repeat(dir.split('/').filter(Boolean).length);
+  const root = relativeRoot(dir);
   const url = SITE_URL + dir;
   const label = `${essay.id}/${lang}`;
 
@@ -353,16 +363,20 @@ async function buildEdition(essay, index, lang, shared) {
     readLabel,
     toDark: t.script.toDark,
     openEssays: t.openEssays,
-    home: root + (essays[0].editions[lang] ?? essays[0].editions.en).path || './',
+    home: root + latestPath(lang) || './',
     published: essay.published,
     year: essay.published.slice(0, 4),
   };
 
   const size = ja ? `${bodyText.replace(/\s/g, '').length} characters` : `${words} words`;
   return {
-    meta: { id: essay.id, index, lang, path: dir, title, subtitle, minutes },
-    async finish(menu) {
+    meta: {
+      id: essay.id, index, lang, path: dir, title, subtitle, minutes,
+      sections: sections.map((s) => s.id), formerPaths: e.formerPaths ?? [],
+    },
+    async finish(menu, forward = '') {
       vars.menu = menu(lang, root, essay.id);
+      vars.forward = forward;
       const page = template.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
       const missing = page.match(/\{\{\w+\}\}/);
       if (missing) throw new Error(`${label}: no value for ${missing[0]} in the template`);
@@ -395,7 +409,7 @@ function menuFor(built) {
     return `<dialog class="drawer" id="essays" aria-labelledby="drawer-title">
     <div class="drawer-panel">
       <div class="drawer-head">
-        <p class="site-name" lang="en"><a href="${root + (essays[0].editions[lang] ?? essays[0].editions.en).path || './'}">Goldilocks Design</a></p>
+        <p class="site-name" lang="en"><a href="${root + latestPath(lang) || './'}">Goldilocks Design</a></p>
         <button type="button" class="drawer-close" aria-label="${t.close}" title="${t.close}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
       </div>
       <h2 class="drawer-label" id="drawer-title">${t.essays} <span class="drawer-count">${essays.length}</span></h2>
@@ -403,6 +417,48 @@ function menuFor(built) {
     </div>
   </dialog>`;
   };
+}
+
+// An edition that moved keeps its old links working. The page that now
+// lives at the old path sends on links to the moved edition's sections, and
+// links to a passage quoted from it (text fragments, which the browser
+// strips from location.hash). An old path with no page of its own gets a
+// redirect.
+const navigationHash = "(performance.getEntriesByType?.('navigation')[0]?.name.match(/#.*$/)?.[0] ?? location.hash)";
+
+function forwardScript(path, moved) {
+  if (!moved) return '';
+  const to = relativeRoot(path) + moved.to || './';
+  return `  <script>(() => {
+    // Links meant for the essay that used to live here go on to /${moved.to}.
+    const frag = ${navigationHash};
+    const id = location.hash.includes(':~:') ? '' : decodeURIComponent(location.hash.slice(1));
+    const text = frag.match(/:~:text=([^&,]*)/)?.[1];
+    const norm = (s) => s.replace(/\s+/g, ' ');
+    const away = id
+      ? ${JSON.stringify(moved.ids)}.includes(id) && !document.getElementById(id)
+      : text && !norm(document.body.textContent).includes(norm(decodeURIComponent(text)));
+    if (away) location.replace(${JSON.stringify(to)} + location.search + frag);
+  })();</script>`;
+}
+
+async function writeRedirect(from, to) {
+  const rel = relativeRoot(from) + to || './';
+  await mkdir(`${OUT_DIR}/${from}`, { recursive: true });
+  await writeFile(`${OUT_DIR}/${from}index.html`, `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moved · Goldilocks Design</title>
+<link rel="canonical" href="${SITE_URL + to}">
+<meta name="robots" content="noindex">
+<script>location.replace(${JSON.stringify(rel)} + location.search + ${navigationHash});</script>
+<meta http-equiv="refresh" content="0; url=${rel}">
+</head>
+<body><p>This essay is now at <a href="${rel}">${SITE_URL + to}</a>.</p></body>
+</html>
+`);
+  console.log(`Redirect ${OUT_DIR}/${from}index.html → /${to}`);
 }
 
 // The Japanese font is subset to the characters the edition uses (npm run
@@ -430,6 +486,13 @@ for (const [index, essay] of essays.entries()) {
 await mkdir(`${OUT_DIR}/images`, { recursive: true });
 await Promise.all(Object.entries(images).map(([name, img]) => img.toFile(`${OUT_DIR}/images/${name}.webp`)));
 const menu = menuFor(built);
-for (const b of built) await b.finish(menu);
+const forwards = {};
+for (const { meta } of built) {
+  for (const from of meta.formerPaths) {
+    if (built.some((b) => b.meta.path === from)) forwards[from] = { to: meta.path, ids: meta.sections };
+    else await writeRedirect(from, meta.path);
+  }
+}
+for (const b of built) await b.finish(menu, forwardScript(b.meta.path, forwards[b.meta.path]));
 // The subset's character list is only for the build.
 await rm(`${OUT_DIR}/fonts/noto-serif-jp.txt`, { force: true });

@@ -4,7 +4,8 @@
     "published": "2026-10-22",
     "editions": {
       "en": {
-        "path": "",
+        "path": "who-is-speaking/",
+        "formerPaths": [""],
         "source": "resources/Who Is Speaking.md",
         "figures": "site/figures.json",
         "pullquotes": "site/pullquotes.json",
@@ -32,7 +33,8 @@
     "published": "2026-11-27",
     "editions": {
       "en": {
-        "path": "the-persona-tax/",
+        "path": "",
+        "formerPaths": ["the-persona-tax/"],
         "source": "resources/The Persona Tax.md",
         "figures": "site/figures.persona-tax.json",
         "pullquotes": "site/pullquotes.persona-tax.json",
