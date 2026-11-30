@@ -88,8 +88,8 @@ function shortRef(body) {
     const particle = w.findIndex((x, i) => i > 0 && /^(de|di|da|du|del|della|van|von|le|la)$/i.test(x));
     return w.slice(particle > 0 ? particle : -1).join(' ');
   };
-  // Organisations (“McKinsey & Company”) are named in full.
-  const who = /&/.test(authors) ? authors
+  // Organisations (“McKinsey & Company”, “Society of Authors”) are named in full.
+  const who = /&|\bof\b/.test(authors) ? authors
     : etAl || names.length > 2 ? `${surname(names[0])} et al.`
     : names.map(surname).join(' and ');
 
