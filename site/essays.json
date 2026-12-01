@@ -43,6 +43,17 @@
         "kicker": "Second essay",
         "description": "Why the persona that made language models popular keeps their use from turning into value, and what it would take to build instruments people can master.",
         "ogAlt": "{title}, the second of three essays on designing for authorship, by Jan Rod and Miha Feus"
+      },
+      "ja": {
+        "path": "ja/the-persona-tax/",
+        "source": "resources/The Persona Tax.ja.md",
+        "figures": "site/figures.persona-tax.ja.json",
+        "pullquotes": "site/pullquotes.persona-tax.ja.json",
+        "og": "ja/the-persona-tax/og.png",
+        "ogSource": "site/og.persona-tax.ja.html",
+        "kicker": "第二論考",
+        "description": "言語モデルを広めたペルソナは、なぜ利用が価値に結びつくのを妨げるのか。人が習熟できる道具をつくるには何が必要なのかを論じる。",
+        "ogAlt": "{title}　作者性のためのデザインをめぐる三部作の第二論考（Jan Rod、Miha Feus）"
       }
     }
   }
